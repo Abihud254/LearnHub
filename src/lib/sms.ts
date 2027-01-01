@@ -23,9 +23,11 @@ export async function sendOtpSms(phone: string, code: string) {
   });
   const sender = process.env.AFRICAS_TALKING_SENDER_ID;
   if (sender) body.set("from", sender);
-  const response = await fetch(
-    "https://api.africastalking.com/version1/messaging",
-    {
+  const endpoint =
+    username === "sandbox"
+      ? "https://api.sandbox.africastalking.com/version1/messaging"
+      : "https://api.africastalking.com/version1/messaging";
+  const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         apiKey,
