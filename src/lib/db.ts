@@ -4,6 +4,7 @@ import {
 } from "node:sqlite";
 import { mkdirSync, readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
+import { schemaSql } from "./schema-content";
 import path from "node:path";
 
 type UserRow = {
@@ -174,9 +175,19 @@ mkdirSync(path.dirname(databasePath), { recursive: true });
 
 const database = new DatabaseSync(databasePath);
 database.exec("PRAGMA foreign_keys = ON");
-database.exec(
-  readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8"),
-);
+try {
+  database.exec(
+    readFileSync(path.join(process.cwd(), "src", "lib", "schema.sql"), "utf8"),
+  );
+} catch (error) {
+  if (
+    (error as NodeJS.ErrnoException).code !== "ENOENT" &&
+    (error as NodeJS.ErrnoException).code !== "MODULE_NOT_FOUND"
+  ) {
+    throw error;
+  }
+  database.exec(schemaSql);
+}
 const courseColumns = database
   .prepare("PRAGMA table_info(courses)")
   .all() as { name: string }[];
