@@ -138,7 +138,7 @@ export default function SignedInShell({
       ) : null}
 
       <div className="min-h-screen md:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#dce6df] bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/60 bg-white/80 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"

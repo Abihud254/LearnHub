@@ -14,13 +14,14 @@ export default async function AdminLayout({
   if (user.role !== "admin") redirect("/dashboard");
   return (
     <div className="min-h-screen bg-[#f4f7f4] text-[#17221b]">
-      <header className="border-b border-[#dce6df] bg-[#173f32] px-5 py-4 text-white">
+      <header className="border-b border-white/40 bg-white/80 px-5 py-4 text-[#173f32] backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link href="/admin" className="text-xl font-bold">LearnHub Admin</Link>
           <nav className="flex gap-4 text-sm font-semibold">
-            <Link href="/admin/courses">Courses</Link>
+            <Link href="/admin/courses">Course Builder</Link>
             <Link href="/admin/lessons">Lessons</Link>
             <Link href="/admin/quizzes">Quizzes</Link>
+            <Link href="/admin/content">Portal Content</Link>
             <Link href="/dashboard">Back to site</Link>
           </nav>
         </div>

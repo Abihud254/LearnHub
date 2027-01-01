@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getApiUser } from "@/lib/api-user";
-import { submitQuizAttempt } from "@/lib/db";
+import { getQuizResult, submitQuizAttempt } from "@/lib/db";
 
 const schema = z.object({
   attemptId: z.number().int().positive(),
@@ -27,6 +27,15 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    throw error;
+    try {
+      const result = await getQuizResult(user.id, parsed.data.attemptId);
+      return NextResponse.json({
+        score: result.attempt.score,
+        passed: result.attempt.passed === 1,
+        passPercentage: 80,
+      });
+    } catch {
+      throw error;
+    }
   }
 }

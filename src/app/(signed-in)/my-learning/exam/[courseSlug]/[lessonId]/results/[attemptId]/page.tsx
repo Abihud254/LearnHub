@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
 import { getQuizResult } from "@/lib/db";
 
@@ -13,9 +12,16 @@ export default async function ResultsPage({
   let result: Awaited<ReturnType<typeof getQuizResult>>;
   try {
     result = await getQuizResult(user.id, Number(attemptId));
-  } catch (error) {
-    if (error instanceof Error) notFound();
-    throw error;
+  } catch {
+    return (
+      <div className="px-4 py-8 sm:px-6 lg:px-8">
+        <section className="mx-auto max-w-3xl rounded-2xl border border-[#dce6df] bg-white p-6 text-center">
+          <h1 className="text-2xl font-bold">Your result is being prepared</h1>
+          <p className="mt-3 text-[#65736b]">The quiz was submitted, but the result page could not load immediately. Refresh this page in a moment.</p>
+          <Link href={`/my-learning/exam/${courseSlug}/${lessonId}/results/${attemptId}`} className="mt-5 inline-flex rounded-xl bg-[#196c4b] px-5 py-3 font-semibold text-white">Refresh result</Link>
+        </section>
+      </div>
+    );
   }
   const passed = result.attempt.passed === 1;
   const correctCount = result.answers.filter((answer) => answer.is_correct === 1).length;

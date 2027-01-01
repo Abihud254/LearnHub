@@ -9,6 +9,9 @@ import {
   saveAdminQuiz,
   updateAdminCourse,
   updateAdminLesson,
+  savePortalItem,
+  saveUserPreferences,
+  updateUserName,
 } from "@/lib/db";
 
 async function requireAdmin() {
@@ -140,6 +143,7 @@ export async function saveQuizAction(quizId: number | null, formData: FormData) 
   } catch {
     throw new Error("Invalid questions JSON");
   }
+
   const parsed = quizSchema.safeParse({
     lessonId: Number(stringValue(formData, "lessonId")),
     title: stringValue(formData, "title").trim(),
@@ -151,4 +155,37 @@ export async function saveQuizAction(quizId: number | null, formData: FormData) 
   if (!parsed.success) throw new Error("Invalid quiz");
   await saveAdminQuiz({ id: quizId ?? undefined, ...parsed.data });
   redirect("/admin/quizzes");
+}
+
+export async function savePortalItemAction(table: "webinars" | "digital_tools" | "opportunities", id: number | null, formData: FormData) {
+  await requireAdmin();
+  const title = stringValue(formData, "title").trim();
+  const description = stringValue(formData, "description").trim();
+  if (!title || !description) throw new Error("Title and description are required");
+  const input: Record<string, unknown> = { title, description };
+  if (table === "webinars") {
+    input.date_at = stringValue(formData, "dateAt").trim() || null;
+    input.link = stringValue(formData, "link").trim() || null;
+    input.status = stringValue(formData, "status").trim() || "upcoming";
+  } else if (table === "digital_tools") {
+    input.category = stringValue(formData, "category").trim() || "Marketing";
+    input.link = stringValue(formData, "link").trim() || null;
+  } else {
+    input.organization = stringValue(formData, "organization").trim();
+    input.deadline = stringValue(formData, "deadline").trim() || null;
+    input.link = stringValue(formData, "link").trim() || null;
+  }
+  await savePortalItem(table, input, id ?? undefined);
+  redirect(`/admin/content?type=${table}`);
+}
+
+export async function saveSettingsAction(formData: FormData) {
+  const user = await getCurrentUser();
+  await updateUserName(user.id, stringValue(formData, "name").trim());
+  await saveUserPreferences(user.id, {
+    language: stringValue(formData, "language").trim() || "English",
+    notifications: formData.get("notifications") === "on",
+    weeklySummary: formData.get("weeklySummary") === "on",
+  });
+  redirect("/settings?saved=1");
 }

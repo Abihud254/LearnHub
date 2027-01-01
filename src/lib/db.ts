@@ -17,6 +17,10 @@ type AdminLessonRow = { id: number; course_id: number; course_title: string; slu
 type AdminQuizRow = { id: number; lesson_id: number; lesson_title: string; title: string; pass_percentage: number; duration_minutes: number; attempts_allowed: number };
 type AdminQuestionRow = { id: number; prompt: string; order_index: number; points: number; options: { id: number; label: string; is_correct: number; order_index: number }[] };
 type OtpRow = { phone: string; code_hash: string; expires_at: string; attempts: number };
+type PortalItem = { id: number; title: string; description: string; link: string | null; created_at: string };
+type WebinarRow = PortalItem & { date_at: string | null; status: string };
+type DigitalToolRow = PortalItem & { category: string };
+type OpportunityRow = PortalItem & { organization: string; deadline: string | null };
 
 function ok<T>(result: { data: T | null; error: { message: string } | null }): T {
   if (result.error) throw new Error(result.error.message);
@@ -40,6 +44,28 @@ export async function createUser(phone: string, name?: string) {
   const { error } = await supabase.from("users").upsert({ phone, name: name ?? null }, { onConflict: "phone", ignoreDuplicates: true });
   if (error) throw new Error(error.message);
   return getUserByPhone(phone);
+}
+
+export async function updateUserName(userId: number, name: string) {
+  const { error } = await supabase.from("users").update({ name: name || null }).eq("id", userId);
+  if (error) throw new Error(error.message);
+}
+
+export async function getUserPreferences(userId: number) {
+  const row = await supabase.from("user_preferences").select("language,notifications,weekly_summary").eq("user_id", userId).maybeSingle();
+  if (row.error) throw new Error(row.error.message);
+  return row.data ?? { language: "English", notifications: true, weekly_summary: true };
+}
+
+export async function saveUserPreferences(userId: number, input: { language: string; notifications: boolean; weeklySummary: boolean }) {
+  const { error } = await supabase.from("user_preferences").upsert({
+    user_id: userId,
+    language: input.language,
+    notifications: input.notifications,
+    weekly_summary: input.weeklySummary,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "user_id" });
+  if (error) throw new Error(error.message);
 }
 
 export async function saveOtp(phone: string, codeHash: string, expiresAt: string) {
@@ -78,7 +104,28 @@ export async function getCourseCards(userId: number) {
     const completed = ok<{ lesson_id: number }[]>(await supabase.from("lesson_progress").select("lesson_id").eq("user_id", userId).eq("status", "completed").in("lesson_id", lessons.map((l) => l.id)));
     cards.push({ ...course, lesson_count: lessons.length, completed_count: completed.length, progress_status: progressMap.get(course.id) ?? null });
   }
+
   return cards;
+}
+
+export async function getDashboardSummary(userId: number) {
+  const courses = await getCourseCards(userId);
+  const completedCourses = courses.filter((course) => course.progress_status === "completed").length;
+  const inProgress = courses.filter((course) => course.progress_status === "in_progress" || course.progress_status === "available").length;
+  const completedLessons = ok<{ lesson_id: number }[]>(await supabase.from("lesson_progress").select("lesson_id").eq("user_id", userId).eq("status", "completed"));
+  const attempts = ok<{ id: number; score: number | null; passed: boolean | null }[]>(await supabase.from("quiz_attempts").select("id,score,passed").eq("user_id", userId).eq("status", "submitted"));
+  const certificates = ok<{ id: number }[]>(await supabase.from("certificates").select("id").eq("user_id", userId));
+  const average = attempts.length ? Math.round(attempts.reduce((sum, attempt) => sum + (attempt.score ?? 0), 0) / attempts.length) : 0;
+  return {
+    totalCourses: courses.length,
+    completedCourses,
+    inProgress,
+    completedLessons: completedLessons.length,
+    attempts: attempts.length,
+    average,
+    certificates: certificates.length,
+    nextCourse: courses.find((course) => course.progress_status !== "completed") ?? null,
+  };
 }
 
 export async function getCourseBasicBySlug(slug: string) {
@@ -304,6 +351,26 @@ export async function getCertificateByCodeForUser(userId: number, code: string) 
 
 export async function getAdminCourses() {
   return ok<AdminCourseRow[]>(await supabase.from("courses").select("id,slug,title,description,level,order_index").order("order_index"));
+}
+
+export async function getWebinars() {
+  return ok<WebinarRow[]>(await supabase.from("webinars").select("id,title,description,date_at,link,status,created_at").order("date_at", { ascending: true }));
+}
+
+export async function getDigitalTools() {
+  return ok<DigitalToolRow[]>(await supabase.from("digital_tools").select("id,title,description,category,link,created_at").order("created_at", { ascending: false }));
+}
+
+export async function getOpportunities() {
+  return ok<OpportunityRow[]>(await supabase.from("opportunities").select("id,title,description,organization,deadline,link,created_at").order("created_at", { ascending: false }));
+}
+
+export async function savePortalItem(table: "webinars" | "digital_tools" | "opportunities", input: Record<string, unknown>, id?: number) {
+  const query = id
+    ? supabase.from(table).update(input).eq("id", id)
+    : supabase.from(table).insert(input);
+  const { error } = await query;
+  if (error) throw new Error(error.message);
 }
 
 export async function getAdminCourse(id: number) {
