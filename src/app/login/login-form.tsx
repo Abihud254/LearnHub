@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 export default function LoginForm({ nextPath }: { nextPath: string }) {
+  const router = useRouter();
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -17,6 +19,22 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
       return;
     }
     setBusy(true);
+    if (process.env.NODE_ENV === "development") {
+      const response = await fetch("/api/auth/dev-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      setBusy(false);
+      if (!response.ok) {
+        const body = await response.json();
+        setError(body.error ?? "Unable to start development login.");
+        return;
+      }
+      router.push(nextPath);
+      router.refresh();
+      return;
+    }
     const response = await fetch("/api/auth/send-otp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -50,7 +68,8 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
       setError(body.error ?? "Unable to verify the code.");
       return;
     }
-    window.location.assign(nextPath);
+    router.push(nextPath);
+    router.refresh();
   }
 
   return (
