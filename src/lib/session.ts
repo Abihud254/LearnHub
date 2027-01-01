@@ -5,6 +5,7 @@ export const SESSION_COOKIE = "learnhub_session";
 type SessionPayload = {
   userId: number;
   phone: string;
+  role: "learner" | "admin";
 };
 
 function getSecret() {
@@ -33,11 +34,16 @@ export async function verifySession(token?: string) {
     });
     if (
       typeof payload.userId !== "number" ||
-      typeof payload.phone !== "string"
+      typeof payload.phone !== "string" ||
+      (payload.role !== "learner" && payload.role !== "admin")
     ) {
       return null;
     }
-    return { userId: payload.userId, phone: payload.phone };
+    return {
+      userId: payload.userId,
+      phone: payload.phone,
+      role: payload.role,
+    };
   } catch (error) {
     if (error instanceof errors.JOSEError) return null;
     throw error;

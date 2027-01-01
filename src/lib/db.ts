@@ -186,6 +186,13 @@ try {
   ) {
     throw error;
   }
+  const courseCount =
+    (
+      database.prepare("SELECT COUNT(*) AS count FROM courses").get() as {
+        count: number;
+      }
+    ).count;
+  if (courseCount === 0) seedDatabase();
   database.exec(schemaSql);
 }
 const courseColumns = database

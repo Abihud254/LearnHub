@@ -29,6 +29,7 @@ export async function POST(request: Request) {
   const session = await createSession({
     userId: user.id,
     phone: user.phone,
+    role: user.role === "admin" ? "admin" : "learner",
   });
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, session, {

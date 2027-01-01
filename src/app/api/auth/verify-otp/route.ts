@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { verifyOtpCode } from "@/lib/db";
+import { createUser, verifyOtpCode } from "@/lib/db";
+import { createOtpCookie, OTP_COOKIE, verifyOtpCookie } from "@/lib/otp-cookie";
 import { createSession, SESSION_COOKIE } from "@/lib/session";
 
 const verifyOtpSchema = z.object({
@@ -25,7 +26,49 @@ export async function POST(request: Request) {
   const codeHash = createHash("sha256")
     .update(parsed.data.code)
     .digest("hex");
-  const result = verifyOtpCode(fullPhone, codeHash);
+  const cookieStore = await cookies();
+  const otpCookie = await verifyOtpCookie(
+    cookieStore.get(OTP_COOKIE)?.value,
+  );
+  let result:
+    | {
+        status: "verified";
+        user: NonNullable<ReturnType<typeof createUser>>;
+      }
+    | { status: "missing" | "expired" | "locked" | "wrong"; attemptsRemaining?: number };
+  if (otpCookie) {
+    if (new Date(otpCookie.expiresAt).getTime() <= Date.now()) {
+      cookieStore.delete(OTP_COOKIE);
+      result = { status: "expired" };
+    } else if (otpCookie.attempts >= 5) {
+      result = { status: "locked" };
+    } else if (otpCookie.codeHash !== codeHash) {
+      const attempts = otpCookie.attempts + 1;
+      const nextCookie = await createOtpCookie({
+        codeHash: otpCookie.codeHash,
+        expiresAt: otpCookie.expiresAt,
+        attempts,
+      });
+      cookieStore.set(OTP_COOKIE, nextCookie, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 5 * 60,
+      });
+      result =
+        attempts >= 5
+          ? { status: "locked" }
+          : { status: "wrong", attemptsRemaining: 5 - attempts };
+    } else {
+      cookieStore.delete(OTP_COOKIE);
+      const user = createUser(fullPhone);
+      if (!user) throw new Error("Unable to create user");
+      result = { status: "verified", user };
+    }
+  } else {
+    result = verifyOtpCode(fullPhone, codeHash);
+  }
 
   if (result.status !== "verified") {
     if (result.status === "wrong") {
@@ -57,8 +100,8 @@ export async function POST(request: Request) {
   const session = await createSession({
     userId: result.user.id,
     phone: result.user.phone,
+    role: result.user.role === "admin" ? "admin" : "learner",
   });
-  const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, session, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
