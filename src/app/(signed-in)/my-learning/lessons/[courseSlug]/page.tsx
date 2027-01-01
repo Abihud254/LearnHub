@@ -10,7 +10,7 @@ export default async function CourseLessonsPage({
 }) {
   const { courseSlug } = await params;
   const user = await getCurrentUser();
-  const view = getCourseLessonView(user.id, courseSlug);
+  const view = await getCourseLessonView(user.id, courseSlug);
   if (!view) notFound();
 
   if (!view.courseUnlocked) {

@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   try {
-    saveQuizAnswer(
+    await saveQuizAnswer(
       user.id,
       parsed.data.attemptId,
       parsed.data.questionId,

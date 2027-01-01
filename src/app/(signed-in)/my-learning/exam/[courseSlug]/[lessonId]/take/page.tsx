@@ -16,17 +16,17 @@ export default async function ExamPage({
 }) {
   const { courseSlug, lessonId } = await params;
   const user = await getCurrentUser();
-  const lesson = getLessonForReader(courseSlug, lessonId);
+  const lesson = await getLessonForReader(courseSlug, lessonId);
   if (!lesson) notFound();
-  const courseUnlock = getCourseUnlock(user.id, lesson.course_id);
-  const lessonUnlock = getLessonUnlock(user.id, lesson.id);
+  const courseUnlock = await getCourseUnlock(user.id, lesson.course_id);
+  const lessonUnlock = await getLessonUnlock(user.id, lesson.id);
   if (!courseUnlock.unlocked || !lessonUnlock.unlocked) {
     redirect(`/my-learning/exam/${courseSlug}/${lessonId}`);
   }
-  const quiz = getQuizForLesson(lesson.id);
-  const attempt = getActiveAttemptForQuiz(user.id, lesson.id);
+  const quiz = await getQuizForLesson(lesson.id);
+  const attempt = await getActiveAttemptForQuiz(user.id, lesson.id);
   if (!attempt) redirect(`/my-learning/exam/${courseSlug}/${lessonId}`);
-  const savedAnswers = getSavedAnswers(user.id, attempt.id);
+  const savedAnswers = await getSavedAnswers(user.id, attempt.id);
   const initialAnswers = Object.fromEntries(
     savedAnswers.map((answer) => [answer.question_id, answer.selected_option_id]),
   );

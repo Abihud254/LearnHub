@@ -8,8 +8,8 @@ import {
   getLessonsForCourse,
 } from "@/lib/db";
 
-export function getCourseUnlock(userId: number, courseId: number) {
-  const incomplete = getCoursePrerequisites(userId, courseId).filter(
+export async function getCourseUnlock(userId: number, courseId: number) {
+  const incomplete = (await getCoursePrerequisites(userId, courseId)).filter(
     (course) => course.status !== "completed",
   );
   if (incomplete.length === 0) return { unlocked: true, reason: null };
@@ -19,8 +19,8 @@ export function getCourseUnlock(userId: number, courseId: number) {
   };
 }
 
-export function getLessonUnlock(userId: number, lessonId: number) {
-  const incomplete = getLessonPrerequisites(userId, lessonId).filter(
+export async function getLessonUnlock(userId: number, lessonId: number) {
+  const incomplete = (await getLessonPrerequisites(userId, lessonId)).filter(
     (lesson) => lesson.status !== "completed",
   );
   if (incomplete.length === 0) return { unlocked: true, reason: null };
@@ -30,9 +30,11 @@ export function getLessonUnlock(userId: number, lessonId: number) {
   };
 }
 
-export function getLearningPath(userId: number) {
-  return getCourseCards(userId).map((course) => {
-    const unlock = getCourseUnlock(userId, course.id);
+export async function getLearningPath(userId: number) {
+  const courses = await getCourseCards(userId);
+  const output = [];
+  for (const course of courses) {
+    const unlock = await getCourseUnlock(userId, course.id);
     const progress =
       course.lesson_count === 0
         ? 0
@@ -45,7 +47,7 @@ export function getLearningPath(userId: number) {
     ) {
       status = "Enrolled";
     }
-    return {
+    output.push({
       id: course.id,
       slug: course.slug,
       title: course.title,
@@ -56,25 +58,27 @@ export function getLearningPath(userId: number) {
       status,
       unlocked: unlock.unlocked,
       unlockReason: unlock.reason,
-    };
-  });
+    });
+  }
+  return output;
 }
 
-export function getCourseLessonView(userId: number, courseSlug: string) {
-  const course = getCourseBasicBySlug(courseSlug);
+export async function getCourseLessonView(userId: number, courseSlug: string) {
+  const course = await getCourseBasicBySlug(courseSlug);
   if (!course) return null;
-  const courseUnlock = getCourseUnlock(userId, course.id);
-  const lessons = getLessonsForCourse(course.id);
-  const lessonViews = lessons.map((lesson) => {
-    const status = getLessonProgressStatus(userId, lesson.id);
-    const unlock = getLessonUnlock(userId, lesson.id);
-    return {
+  const courseUnlock = await getCourseUnlock(userId, course.id);
+  const lessons = await getLessonsForCourse(course.id);
+  const lessonViews = [];
+  for (const lesson of lessons) {
+    const status = await getLessonProgressStatus(userId, lesson.id);
+    const unlock = await getLessonUnlock(userId, lesson.id);
+    lessonViews.push({
       ...lesson,
       completed: status === "completed",
       unlocked: unlock.unlocked,
       unlockReason: unlock.reason,
-    };
-  });
+    });
+  }
   const completedLessons = lessonViews.filter((lesson) => lesson.completed);
   const currentLesson =
     lessonViews.find((lesson) => !lesson.completed && lesson.unlocked) ?? null;
@@ -83,7 +87,7 @@ export function getCourseLessonView(userId: number, courseSlug: string) {
       ? 0
       : Math.round((completedLessons.length / lessonViews.length) * 100);
 
-  if (courseUnlock.unlocked) enrollCourse(userId, course.id);
+  if (courseUnlock.unlocked) await enrollCourse(userId, course.id);
 
   return {
     course,

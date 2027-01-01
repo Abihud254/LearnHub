@@ -74,7 +74,7 @@ export async function createCourseAction(formData: FormData) {
     orderIndex: Number(stringValue(formData, "orderIndex")),
   });
   if (!parsed.success) throw new Error("Invalid course");
-  createAdminCourse(parsed.data);
+  await createAdminCourse(parsed.data);
   redirect("/admin/courses");
 }
 
@@ -88,7 +88,7 @@ export async function updateCourseAction(id: number, formData: FormData) {
     orderIndex: Number(stringValue(formData, "orderIndex")),
   });
   if (!parsed.success) throw new Error("Invalid course");
-  updateAdminCourse(id, parsed.data);
+  await updateAdminCourse(id, parsed.data);
   redirect("/admin/courses");
 }
 
@@ -108,7 +108,7 @@ export async function createLessonAction(formData: FormData) {
     orderIndex: Number(stringValue(formData, "orderIndex")),
   });
   if (!parsed.success) throw new Error("Invalid lesson");
-  createAdminLesson(parsed.data);
+  await createAdminLesson(parsed.data);
   redirect("/admin/lessons");
 }
 
@@ -128,7 +128,7 @@ export async function updateLessonAction(id: number, formData: FormData) {
     orderIndex: Number(stringValue(formData, "orderIndex")),
   });
   if (!parsed.success) throw new Error("Invalid lesson");
-  updateAdminLesson(id, parsed.data);
+  await updateAdminLesson(id, parsed.data);
   redirect("/admin/lessons");
 }
 
@@ -149,6 +149,6 @@ export async function saveQuizAction(quizId: number | null, formData: FormData) 
     questions,
   });
   if (!parsed.success) throw new Error("Invalid quiz");
-  saveAdminQuiz({ id: quizId ?? undefined, ...parsed.data });
+  await saveAdminQuiz({ id: quizId ?? undefined, ...parsed.data });
   redirect("/admin/quizzes");
 }

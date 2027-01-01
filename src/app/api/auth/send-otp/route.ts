@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
   const codeHash = createHash("sha256").update(code).digest("hex");
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
-  saveOtp(fullPhone, codeHash, expiresAt);
+  await saveOtp(fullPhone, codeHash, expiresAt);
 
   await sendOtpSms(fullPhone, code);
   const otpCookie = await createOtpCookie({

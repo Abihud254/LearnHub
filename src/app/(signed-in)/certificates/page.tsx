@@ -4,7 +4,7 @@ import { getCertificatesForUser } from "@/lib/db";
 
 export default async function CertificatesPage() {
   const user = await getCurrentUser();
-  const certificates = getCertificatesForUser(user.id);
+  const certificates = await getCertificatesForUser(user.id);
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">

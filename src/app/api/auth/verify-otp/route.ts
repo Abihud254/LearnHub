@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   let result:
     | {
         status: "verified";
-        user: NonNullable<ReturnType<typeof createUser>>;
+        user: NonNullable<Awaited<ReturnType<typeof createUser>>>;
       }
     | { status: "missing" | "expired" | "locked" | "wrong"; attemptsRemaining?: number };
   if (otpCookie) {
@@ -62,12 +62,12 @@ export async function POST(request: Request) {
           : { status: "wrong", attemptsRemaining: 5 - attempts };
     } else {
       cookieStore.delete(OTP_COOKIE);
-      const user = createUser(fullPhone);
+      const user = await createUser(fullPhone);
       if (!user) throw new Error("Unable to create user");
       result = { status: "verified", user };
     }
   } else {
-    result = verifyOtpCode(fullPhone, codeHash);
+    result = await verifyOtpCode(fullPhone, codeHash);
   }
 
   if (result.status !== "verified") {

@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   try {
-    const result = submitQuizAttempt(user.id, parsed.data.attemptId);
+    const result = await submitQuizAttempt(user.id, parsed.data.attemptId);
     return NextResponse.json(result);
   } catch (error) {
     if (error instanceof Error && error.message === "Attempt has expired") {

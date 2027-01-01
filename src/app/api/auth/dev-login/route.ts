@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const user = createUser(`+254${parsed.data.phone}`);
+  const user = await createUser(`+254${parsed.data.phone}`);
   if (!user) {
     return NextResponse.json(
       { error: "Unable to create development user." },

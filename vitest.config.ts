@@ -11,7 +11,6 @@ export default defineConfig({
     environment: "node",
     testTimeout: 15_000,
     env: {
-      DATABASE_PATH: path.resolve(import.meta.dirname, "data/test.sqlite"),
     },
   },
 });

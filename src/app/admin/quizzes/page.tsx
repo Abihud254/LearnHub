@@ -5,8 +5,8 @@ function QuizForm({
   lessons,
   quiz,
 }: {
-  lessons: ReturnType<typeof getAdminLessons>;
-  quiz?: ReturnType<typeof getAdminQuiz>;
+  lessons: Awaited<ReturnType<typeof getAdminLessons>>;
+  quiz?: Awaited<ReturnType<typeof getAdminQuiz>>;
 }) {
   const action = saveQuizAction.bind(null, quiz?.id ?? null);
   const questions = quiz?.questions ?? [];
@@ -41,10 +41,10 @@ function QuizForm({
   );
 }
 
-export default function AdminQuizzesPage() {
-  const lessons = getAdminLessons();
-  const quizzes = getAdminQuizzes();
-  const quizDetails = quizzes.map((quiz) => getAdminQuiz(quiz.id));
+export default async function AdminQuizzesPage() {
+  const lessons = await getAdminLessons();
+  const quizzes = await getAdminQuizzes();
+  const quizDetails = await Promise.all(quizzes.map((quiz) => getAdminQuiz(quiz.id)));
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
       <section>

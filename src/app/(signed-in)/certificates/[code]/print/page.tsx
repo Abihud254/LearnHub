@@ -10,7 +10,7 @@ export default async function PrintCertificatePage({
 }) {
   const { code } = await params;
   const user = await getCurrentUser();
-  const certificate = getCertificateByCodeForUser(user.id, code);
+  const certificate = await getCertificateByCodeForUser(user.id, code);
   if (!certificate) notFound();
   return <PrintCertificate certificate={certificate} />;
 }

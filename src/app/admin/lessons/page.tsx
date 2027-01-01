@@ -8,8 +8,8 @@ function LessonForm({
   courses,
   lesson,
 }: {
-  courses: ReturnType<typeof getAdminCourses>;
-  lesson?: ReturnType<typeof getAdminLessons>[number];
+  courses: Awaited<ReturnType<typeof getAdminCourses>>;
+  lesson?: Awaited<ReturnType<typeof getAdminLessons>>[number];
 }) {
   const action = lesson
     ? updateLessonAction.bind(null, lesson.id)
@@ -36,9 +36,9 @@ function LessonForm({
   );
 }
 
-export default function AdminLessonsPage() {
-  const courses = getAdminCourses();
-  const lessons = getAdminLessons();
+export default async function AdminLessonsPage() {
+  const courses = await getAdminCourses();
+  const lessons = await getAdminLessons();
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
       <section>

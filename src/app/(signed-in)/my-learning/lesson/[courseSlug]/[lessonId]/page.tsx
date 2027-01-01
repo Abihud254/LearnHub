@@ -12,10 +12,10 @@ export default async function LessonPage({
 }) {
   const { courseSlug, lessonId } = await params;
   const user = await getCurrentUser();
-  const lesson = getLessonForReader(courseSlug, lessonId);
+  const lesson = await getLessonForReader(courseSlug, lessonId);
   if (!lesson) notFound();
-  const courseUnlock = getCourseUnlock(user.id, lesson.course_id);
-  const lessonUnlock = getLessonUnlock(user.id, lesson.id);
+  const courseUnlock = await getCourseUnlock(user.id, lesson.course_id);
+  const lessonUnlock = await getLessonUnlock(user.id, lesson.id);
 
   if (!courseUnlock.unlocked || !lessonUnlock.unlocked) {
     return (

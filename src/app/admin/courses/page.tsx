@@ -33,8 +33,8 @@ function CourseForm({
   );
 }
 
-export default function AdminCoursesPage() {
-  const courses = getAdminCourses();
+export default async function AdminCoursesPage() {
+  const courses = await getAdminCourses();
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
       <section>

@@ -15,7 +15,7 @@ export default async function SignedInLayout({
   const cookieStore = await cookies();
   const session = await verifySession(cookieStore.get(SESSION_COOKIE)?.value);
   if (!session) redirect("/login");
-  const user = createUser(session.phone);
+  const user = await createUser(session.phone);
   if (!user) redirect("/login");
 
   return (

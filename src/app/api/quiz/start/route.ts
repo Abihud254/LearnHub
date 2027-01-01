@@ -16,16 +16,16 @@ export async function POST(request: Request) {
   }
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  const lesson = getLessonForReader(parsed.data.courseSlug, parsed.data.lessonId);
+  const lesson = await getLessonForReader(parsed.data.courseSlug, parsed.data.lessonId);
   if (!lesson) return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
-  const courseUnlock = getCourseUnlock(user.id, lesson.course_id);
-  const lessonUnlock = getLessonUnlock(user.id, lesson.id);
+  const courseUnlock = await getCourseUnlock(user.id, lesson.course_id);
+  const lessonUnlock = await getLessonUnlock(user.id, lesson.id);
   if (!courseUnlock.unlocked || !lessonUnlock.unlocked) {
     return NextResponse.json({ error: "Lesson is locked." }, { status: 403 });
   }
-  const quiz = getQuizForLesson(lesson.id);
+  const quiz = await getQuizForLesson(lesson.id);
   try {
-    const attempt = startQuizAttempt(user.id, lesson.id, quiz.id);
+    const attempt = await startQuizAttempt(user.id, lesson.id, quiz.id);
     if (!attempt) throw new Error("Unable to start attempt");
     return NextResponse.json({
       attemptId: attempt.id,

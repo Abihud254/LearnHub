@@ -4,7 +4,7 @@ import { getLearningPath } from "@/lib/unlock";
 
 export default async function MyLearningPage() {
   const user = await getCurrentUser();
-  const courses = getLearningPath(user.id);
+  const courses = await getLearningPath(user.id);
 
   return (
     <div className="px-4 py-8 text-[#17221b] sm:px-6 lg:px-8">

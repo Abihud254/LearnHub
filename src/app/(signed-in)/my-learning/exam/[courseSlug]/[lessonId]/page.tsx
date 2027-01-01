@@ -17,10 +17,10 @@ export default async function QuizIntroPage({
 }) {
   const { courseSlug, lessonId } = await params;
   const user = await getCurrentUser();
-  const lesson = getLessonForReader(courseSlug, lessonId);
+  const lesson = await getLessonForReader(courseSlug, lessonId);
   if (!lesson) notFound();
-  const courseUnlock = getCourseUnlock(user.id, lesson.course_id);
-  const lessonUnlock = getLessonUnlock(user.id, lesson.id);
+  const courseUnlock = await getCourseUnlock(user.id, lesson.course_id);
+  const lessonUnlock = await getLessonUnlock(user.id, lesson.id);
   if (!courseUnlock.unlocked || !lessonUnlock.unlocked) {
     return (
       <div className="px-4 py-8 sm:px-6 lg:px-8">
@@ -35,9 +35,9 @@ export default async function QuizIntroPage({
       </div>
     );
   }
-  const quiz = getQuizForLesson(lesson.id);
-  const attemptCount = getAttemptCount(user.id, quiz.id);
-  const activeAttempt = getActiveAttemptForQuiz(user.id, lesson.id);
+  const quiz = await getQuizForLesson(lesson.id);
+  const attemptCount = await getAttemptCount(user.id, quiz.id);
+  const activeAttempt = await getActiveAttemptForQuiz(user.id, lesson.id);
   const exhausted = attemptCount >= quiz.attempts_allowed && !activeAttempt;
 
   return (

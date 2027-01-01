@@ -9,7 +9,7 @@ export default async function VerifyCertificatePage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  const certificate = getCertificateByCode(code);
+  const certificate = await getCertificateByCode(code);
   if (!certificate) notFound();
   return (
     <main className="min-h-screen bg-[#f4f7f4] px-4 py-10 text-[#17221b]">

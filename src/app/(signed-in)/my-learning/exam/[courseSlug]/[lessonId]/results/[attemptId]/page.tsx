@@ -10,9 +10,9 @@ export default async function ResultsPage({
 }) {
   const { courseSlug, lessonId, attemptId } = await params;
   const user = await getCurrentUser();
-  let result: ReturnType<typeof getQuizResult>;
+  let result: Awaited<ReturnType<typeof getQuizResult>>;
   try {
-    result = getQuizResult(user.id, Number(attemptId));
+    result = await getQuizResult(user.id, Number(attemptId));
   } catch (error) {
     if (error instanceof Error) notFound();
     throw error;
