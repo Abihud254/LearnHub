@@ -73,10 +73,10 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7f4] px-4 py-10 text-[#17221b] sm:py-16">
+    <main className="min-h-screen bg-[transparent] px-4 py-10 text-[#17221b] sm:py-16">
       <div className="mx-auto max-w-md">
         <div className="mb-8 flex items-center justify-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#196c4b] text-lg font-bold text-white">
+          <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#111111] text-lg font-bold text-white">
             LH
           </div>
           <div>
@@ -88,7 +88,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
         </div>
 
         <section className="rounded-2xl border border-[#dce6df] bg-white p-6 shadow-[0_20px_60px_rgba(25,108,75,0.10)] sm:p-8">
-          <p className="mb-2 text-sm font-semibold text-[#196c4b]">
+          <p className="mb-2 text-sm font-semibold text-[#111111]">
             {step === "phone" ? "Welcome to LearnHub" : "Check your phone"}
           </p>
           <h1 className="text-2xl font-bold tracking-tight">
@@ -105,8 +105,8 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
               <label htmlFor="phone" className="text-sm font-semibold">
                 Phone number
               </label>
-              <div className="mt-2 flex overflow-hidden rounded-lg border border-[#bdc9c1] bg-white focus-within:border-[#196c4b] focus-within:ring-2 focus-within:ring-[#196c4b]/15">
-                <span className="flex items-center border-r border-[#dce6df] bg-[#f4f7f4] px-3 text-sm font-semibold">
+              <div className="mt-2 flex overflow-hidden rounded-lg border border-[#bdc9c1] bg-white focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/15">
+                <span className="flex items-center border-r border-[#dce6df] bg-[transparent] px-3 text-sm font-semibold">
                   +254
                 </span>
                 <input
@@ -134,7 +134,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-6 w-full rounded-lg bg-[#196c4b] px-4 py-3 font-semibold text-white transition hover:bg-[#14593f] disabled:opacity-60"
+                className="mt-6 w-full rounded-lg bg-[#111111] px-4 py-3 font-semibold text-white transition hover:bg-[#000000] disabled:opacity-60"
               >
                 {busy ? "Sending..." : "Send one-time code"}
               </button>
@@ -158,7 +158,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
                   setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 placeholder="123456"
-                className="mt-2 w-full rounded-lg border border-[#bdc9c1] px-3 py-3 text-center text-xl tracking-[0.35em] outline-none focus:border-[#196c4b] focus:ring-2 focus:ring-[#196c4b]/15"
+                className="mt-2 w-full rounded-lg border border-[#bdc9c1] px-3 py-3 text-center text-xl tracking-[0.35em] outline-none focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/15"
               />
               <p className="mt-2 text-xs text-[#65736b]">
                 The code expires in 5 minutes. You have 5 attempts.
@@ -166,7 +166,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-6 w-full rounded-lg bg-[#196c4b] px-4 py-3 font-semibold text-white transition hover:bg-[#14593f] disabled:opacity-60"
+                className="mt-6 w-full rounded-lg bg-[#111111] px-4 py-3 font-semibold text-white transition hover:bg-[#000000] disabled:opacity-60"
               >
                 {busy ? "Verifying..." : "Continue"}
               </button>
@@ -177,7 +177,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
                   setCode("");
                   setError("");
                 }}
-                className="mt-3 w-full rounded-lg border border-[#bdc9c1] px-4 py-3 font-semibold text-[#196c4b]"
+                className="mt-3 w-full rounded-lg border border-[#bdc9c1] px-4 py-3 font-semibold text-[#111111]"
               >
                 Change phone number
               </button>

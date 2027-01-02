@@ -60,7 +60,15 @@ export async function getLearningPath(userId: number) {
       unlockReason: unlock.reason,
     });
   }
-  return output;
+  return output.sort((a, b) => {
+    if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+    if (a.unlocked && b.unlocked) {
+      const aCurrent = a.status === "Enrolled" ? 0 : a.status === "Not Enrolled" ? 1 : 2;
+      const bCurrent = b.status === "Enrolled" ? 0 : b.status === "Not Enrolled" ? 1 : 2;
+      if (aCurrent !== bCurrent) return aCurrent - bCurrent;
+    }
+    return a.id - b.id;
+  });
 }
 
 export async function getCourseLessonView(userId: number, courseSlug: string) {

@@ -36,11 +36,13 @@ export default function ExamClient({
   const question = questions[index];
 
   useEffect(() => {
-    const deadlineMs = new Date(`${deadline}Z`).getTime();
+    const deadlineMs = new Date(deadline).getTime();
     const update = () => {
       const remaining = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
       setSeconds(remaining);
-      if (remaining === 0) router.push(introUrl);
+      if (!Number.isFinite(deadlineMs) || remaining === 0) {
+        router.push(introUrl);
+      }
     };
     update();
     const timer = window.setInterval(update, 1000);
@@ -92,7 +94,7 @@ export default function ExamClient({
         <div className="mb-5 text-center text-3xl font-bold tabular-nums">
           {minutes}:{secs.toString().padStart(2, "0")}
         </div>
-        <p className="text-center text-sm font-semibold text-[#196c4b]">
+        <p className="text-center text-sm font-semibold text-[#111111]">
           Question {index + 1} out of {questions.length}
         </p>
         <h1 className="mt-3 text-center text-xl font-bold">{question.prompt}</h1>
@@ -102,7 +104,7 @@ export default function ExamClient({
               key={option.id}
               className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 ${
                 answers[String(question.id)] === option.id
-                  ? "border-[#196c4b] bg-[#eef5f1]"
+                  ? "border-[#111111] bg-[#eeeeee]"
                   : "border-[#dce6df] bg-white"
               }`}
             >
@@ -126,7 +128,7 @@ export default function ExamClient({
             type="button"
             disabled={index === 0}
             onClick={() => setIndex((current) => current - 1)}
-            className="rounded-lg border border-[#196c4b] px-4 py-3 font-semibold text-[#196c4b] disabled:opacity-40"
+            className="rounded-lg border border-[#111111] px-4 py-3 font-semibold text-[#111111] disabled:opacity-40"
           >
             Previous
           </button>
@@ -134,7 +136,7 @@ export default function ExamClient({
             <button
               type="button"
               onClick={() => setIndex((current) => current + 1)}
-              className="rounded-lg bg-[#196c4b] px-5 py-3 font-semibold text-white"
+              className="rounded-lg bg-[#111111] px-5 py-3 font-semibold text-white"
             >
               Next
             </button>
@@ -143,7 +145,7 @@ export default function ExamClient({
               type="button"
               onClick={submit}
               disabled={submitting}
-              className="rounded-lg bg-[#196c4b] px-5 py-3 font-semibold text-white disabled:opacity-60"
+              className="rounded-lg bg-[#111111] px-5 py-3 font-semibold text-white disabled:opacity-60"
             >
               {submitting ? "Submitting..." : "Submit"}
             </button>

@@ -23,7 +23,7 @@ export default async function CertificatesPage() {
                 key={certificate.id}
                 className="rounded-2xl border border-[#dce6df] bg-white p-5 shadow-sm"
               >
-                <p className="text-sm font-semibold text-[#196c4b]">
+                <p className="text-sm font-semibold text-[#111111]">
                   {certificate.course_level}
                 </p>
                 <h2 className="mt-2 text-xl font-bold">
@@ -38,13 +38,13 @@ export default async function CertificatesPage() {
                 <div className="mt-5 flex gap-3">
                   <Link
                     href={`/certificates/${certificate.code}/print`}
-                    className="rounded-lg bg-[#196c4b] px-4 py-2 text-sm font-semibold text-white"
+                    className="rounded-lg bg-[#111111] px-4 py-2 text-sm font-semibold text-white"
                   >
                     Print
                   </Link>
                   <Link
                     href={`/verify/${certificate.code}`}
-                    className="rounded-lg border border-[#196c4b] px-4 py-2 text-sm font-semibold text-[#196c4b]"
+                    className="rounded-lg border border-[#111111] px-4 py-2 text-sm font-semibold text-[#111111]"
                   >
                     Verify
                   </Link>

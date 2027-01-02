@@ -18,7 +18,7 @@ export default async function ResultsPage({
         <section className="mx-auto max-w-3xl rounded-2xl border border-[#dce6df] bg-white p-6 text-center">
           <h1 className="text-2xl font-bold">Your result is being prepared</h1>
           <p className="mt-3 text-[#65736b]">The quiz was submitted, but the result page could not load immediately. Refresh this page in a moment.</p>
-          <Link href={`/my-learning/exam/${courseSlug}/${lessonId}/results/${attemptId}`} className="mt-5 inline-flex rounded-xl bg-[#196c4b] px-5 py-3 font-semibold text-white">Refresh result</Link>
+          <Link href={`/my-learning/exam/${courseSlug}/${lessonId}/results/${attemptId}`} className="mt-5 inline-flex rounded-xl bg-[#111111] px-5 py-3 font-semibold text-white">Refresh result</Link>
         </section>
       </div>
     );
@@ -32,7 +32,7 @@ export default async function ResultsPage({
   return (
     <div className="px-4 py-8 text-[#17221b] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <section className={`rounded-2xl border p-6 text-center ${passed ? "border-[#b9dfc9] bg-[#eafff2]" : "border-[#f2c5bf] bg-[#fff4f2]"}`}>
+        <section className={`rounded-2xl border p-6 text-center ${passed ? "border-[#d6d6d6] bg-[#eafff2]" : "border-[#f2c5bf] bg-[#fff4f2]"}`}>
           <p className="text-sm font-semibold">{passed ? "Exam result" : "Keep learning"}</p>
           <h1 className="mt-2 text-3xl font-bold">
             {passed ? `Your final score is ${result.attempt.score}%` : `You scored ${result.attempt.score}%`}
@@ -60,7 +60,7 @@ export default async function ResultsPage({
                     Your answer: {answer.selected_label}
                   </p>
                   {result.revealCorrect && answer.correct_label ? (
-                    <p className="mt-1 text-sm text-[#147245]">
+                    <p className="mt-1 text-sm text-[#111111]">
                       Correct answer: {answer.correct_label}
                     </p>
                   ) : (
@@ -77,14 +77,14 @@ export default async function ResultsPage({
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
           <Link
             href={`/my-learning/lesson/${courseSlug}/${lessonId}`}
-            className="rounded-lg border border-[#196c4b] px-5 py-3 text-center font-semibold text-[#196c4b]"
+            className="rounded-lg border border-[#111111] px-5 py-3 text-center font-semibold text-[#111111]"
           >
             Back to lesson
           </Link>
           {passed && result.nextLesson ? (
             <Link
               href={`/my-learning/lesson/${courseSlug}/${result.nextLesson.slug}`}
-              className="rounded-lg bg-[#196c4b] px-5 py-3 text-center font-semibold text-white"
+              className="rounded-lg bg-[#111111] px-5 py-3 text-center font-semibold text-white"
             >
               Start next lesson
             </Link>

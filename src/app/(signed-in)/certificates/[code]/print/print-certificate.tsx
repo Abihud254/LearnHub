@@ -19,12 +19,12 @@ export default function PrintCertificate({
       <button
         type="button"
         onClick={() => window.print()}
-        className="mb-5 rounded-lg bg-[#196c4b] px-5 py-3 font-semibold text-white print:hidden"
+        className="mb-5 rounded-lg bg-[#111111] px-5 py-3 font-semibold text-white print:hidden"
       >
         Print certificate
       </button>
-      <section className="mx-auto max-w-4xl border-[12px] border-[#196c4b] p-8 text-center sm:p-12">
-        <p className="text-sm font-bold uppercase tracking-[0.22em] text-[#196c4b]">
+      <section className="mx-auto max-w-4xl border-[12px] border-[#111111] p-8 text-center sm:p-12">
+        <p className="text-sm font-bold uppercase tracking-[0.22em] text-[#111111]">
           LearnHub
         </p>
         <h1 className="mt-8 text-4xl font-bold">Certificate of Completion</h1>
@@ -36,7 +36,7 @@ export default function PrintCertificate({
           has successfully completed every lesson in
         </p>
         <h2 className="mt-3 text-2xl font-bold">{certificate.course_title}</h2>
-        <p className="mt-2 text-sm font-semibold text-[#196c4b]">
+        <p className="mt-2 text-sm font-semibold text-[#111111]">
           {certificate.course_level}
         </p>
         <p className="mt-10 text-sm text-[#65736b]">

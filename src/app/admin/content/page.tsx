@@ -17,7 +17,7 @@ function ItemForm({ table, item }: { table: "webinars" | "digital_tools" | "oppo
         <label className="grid gap-1 text-sm font-semibold">Deadline<input name="deadline" defaultValue={item?.deadline ?? ""} placeholder="e.g. 30 June 2027" className="rounded-xl border border-[#cbd6cf] px-3 py-3 font-normal" /></label>
       </> : null}
       <label className="grid gap-1 text-sm font-semibold">Link<input name="link" defaultValue={item?.link ?? ""} placeholder="https://..." className="rounded-xl border border-[#cbd6cf] px-3 py-3 font-normal" /></label>
-      <button className="rounded-xl bg-[#196c4b] px-4 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#14593f] active:translate-y-0">Save {table.replace("_", " ")}</button>
+      <button className="rounded-xl bg-[#111111] px-4 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#000000] active:translate-y-0">Save {table.replace("_", " ")}</button>
     </form>
   );
 }

@@ -30,7 +30,7 @@ export default async function LessonPage({
           </p>
           <Link
             href={`/my-learning/lessons/${courseSlug}`}
-            className="mt-6 inline-flex rounded-lg border border-[#196c4b] px-4 py-3 font-semibold text-[#196c4b]"
+            className="mt-6 inline-flex rounded-lg border border-[#111111] px-4 py-3 font-semibold text-[#111111]"
           >
             Back to lessons
           </Link>
@@ -44,11 +44,8 @@ export default async function LessonPage({
       courseSlug={courseSlug}
       lessonId={lessonId}
       title={lesson.title}
-      titleSw={lesson.title_sw}
       intro={lesson.content}
-      introSw={lesson.content_sw}
       benefits={lesson.benefits}
-      benefitsSw={lesson.benefits_sw}
       duration={lesson.duration_minutes}
       level={lesson.course_level}
       videoUrl={lesson.video_url}

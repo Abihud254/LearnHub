@@ -42,7 +42,7 @@ export default function StartQuizButton({
         type="button"
         onClick={start}
         disabled={busy || exhausted}
-        className="w-full rounded-lg bg-[#196c4b] px-5 py-3 font-semibold text-white disabled:opacity-60"
+        className="w-full rounded-lg bg-[#111111] px-5 py-3 font-semibold text-white disabled:opacity-60"
       >
         {busy ? "Starting..." : exhausted ? "Attempts used" : resume ? "Resume quiz" : "Start quiz"}
       </button>

@@ -6,14 +6,14 @@ type CourseRow = { id: number; slug: string; title: string; description: string;
 type CourseCardRow = CourseRow & { lesson_count: number; completed_count: number; progress_status: string | null };
 type PrerequisiteRow = { id: number; title: string; status: string };
 type LessonRow = { id: number; course_id: number; slug: string; title: string; content: string; duration_minutes: number; order_index: number };
-type LessonReaderRow = LessonRow & { title_sw: string | null; content_sw: string | null; benefits: string; benefits_sw: string; video_url: string | null; course_slug: string; course_title: string; course_level: string };
+type LessonReaderRow = LessonRow & { benefits: string; video_url: string | null; course_slug: string; course_title: string; course_level: string };
 type QuizRow = { id: number; lesson_id: number; title: string; pass_percentage: number; duration_minutes: number; attempts_allowed: number };
 type QuestionRow = { id: number; prompt: string; order_index: number; points: number };
 type OptionRow = { id: number; label: string; order_index: number };
 type AttemptRow = { id: number; user_id: number; quiz_id: number; status: string; started_at: string; expires_at: string; submitted_at: string | null; score: number | null; passed: boolean | number | null };
 type CertificateRow = { id: number; user_id: number; course_id: number; code: string; issued_at: string; course_title: string; course_level: string; user_name: string | null; phone: string };
 type AdminCourseRow = { id: number; slug: string; title: string; description: string; level: string; order_index: number };
-type AdminLessonRow = { id: number; course_id: number; course_title: string; slug: string; title: string; title_sw: string | null; content: string; content_sw: string | null; benefits: string; benefits_sw: string; video_url: string | null; duration_minutes: number; order_index: number };
+type AdminLessonRow = { id: number; course_id: number; course_title: string; slug: string; title: string; content: string; benefits: string; video_url: string | null; duration_minutes: number; order_index: number };
 type AdminQuizRow = { id: number; lesson_id: number; lesson_title: string; title: string; pass_percentage: number; duration_minutes: number; attempts_allowed: number };
 type AdminQuestionRow = { id: number; prompt: string; order_index: number; points: number; options: { id: number; label: string; is_correct: number; order_index: number }[] };
 type OtpRow = { phone: string; code_hash: string; expires_at: string; attempts: number };
@@ -140,7 +140,7 @@ export async function getLessonsForCourse(courseId: number) {
 export async function getLessonForReader(courseSlug: string, lessonSlug: string) {
   const course = ok<CourseRow | null>(await supabase.from("courses").select("id,slug,title,level").eq("slug", courseSlug).maybeSingle());
   if (!course) return null;
-  const lesson = ok<LessonReaderRow | null>(await supabase.from("lessons").select("id,course_id,slug,title,title_sw,content,content_sw,benefits,benefits_sw,video_url,duration_minutes,order_index").eq("course_id", course.id).eq("slug", lessonSlug).maybeSingle());
+  const lesson = ok<LessonReaderRow | null>(await supabase.from("lessons").select("id,course_id,slug,title,content,benefits,video_url,duration_minutes,order_index").eq("course_id", course.id).eq("slug", lessonSlug).maybeSingle());
   return lesson ? { ...lesson, course_slug: course.slug, course_title: course.title, course_level: course.level } : null;
 }
 
@@ -295,8 +295,26 @@ export async function getQuizResult(userId: number, attemptId: number) {
   const attempts = ok<{ id: number }[]>(await supabase.from("quiz_attempts").select("id").eq("user_id", userId).eq("quiz_id", attempt.quiz_id).lte("id", attemptId));
   const attemptNumber = attempts.length || 1;
   const revealCorrect = bool(attempt.passed) === 1 || attemptNumber >= attemptsAllowed;
-  const answersRaw = ok<{ question_id: number; selected_option_id: number; is_correct: boolean; quiz_questions: { prompt: string; order_index: number }[]; quiz_options: { label: string }[] }[]>(await supabase.from("quiz_answers").select("question_id,selected_option_id,is_correct,quiz_questions(prompt,order_index),quiz_options(label)").eq("attempt_id", attemptId));
-  const answers = answersRaw.map((a) => ({ question_id: a.question_id, prompt: a.quiz_questions[0].prompt, selected_option_id: a.selected_option_id, selected_label: a.quiz_options[0].label, correct_option_id: null as number | null, correct_label: null as string | null, is_correct: a.is_correct ? 1 : 0 }));
+  const answersRaw = ok<{ question_id: number; selected_option_id: number; is_correct: boolean }[]>(await supabase.from("quiz_answers").select("question_id,selected_option_id,is_correct").eq("attempt_id", attemptId));
+  const questionIds = answersRaw.map((answer) => answer.question_id);
+  const optionIds = answersRaw.map((answer) => answer.selected_option_id);
+  const questions = questionIds.length
+    ? ok<{ id: number; prompt: string }[]>(await supabase.from("quiz_questions").select("id,prompt").in("id", questionIds))
+    : [];
+  const options = optionIds.length
+    ? ok<{ id: number; label: string }[]>(await supabase.from("quiz_options").select("id,label").in("id", optionIds))
+    : [];
+  const questionMap = new Map(questions.map((question) => [question.id, question.prompt]));
+  const optionMap = new Map(options.map((option) => [option.id, option.label]));
+  const answers = answersRaw.map((answer) => ({
+    question_id: answer.question_id,
+    prompt: questionMap.get(answer.question_id) ?? "Question unavailable",
+    selected_option_id: answer.selected_option_id,
+    selected_label: optionMap.get(answer.selected_option_id) ?? "Answer unavailable",
+    correct_option_id: null as number | null,
+    correct_label: null as string | null,
+    is_correct: answer.is_correct ? 1 : 0,
+  }));
   if (revealCorrect) {
     const correctOptions = ok<{ question_id: number; id: number; label: string }[]>(await supabase.from("quiz_options").select("question_id,id,label").eq("is_correct", true).in("question_id", answers.map((a) => a.question_id)));
     const map = new Map(correctOptions.map((o) => [o.question_id, o]));
@@ -388,7 +406,7 @@ export async function updateAdminCourse(id: number, input: { slug: string; title
 }
 
 export async function getAdminLessons() {
-  const lessons = ok<{ id: number; course_id: number; slug: string; title: string; title_sw: string | null; content: string; content_sw: string | null; benefits: string; benefits_sw: string; video_url: string | null; duration_minutes: number; order_index: number }[]>(await supabase.from("lessons").select("id,course_id,slug,title,title_sw,content,content_sw,benefits,benefits_sw,video_url,duration_minutes,order_index").order("order_index"));
+  const lessons = ok<{ id: number; course_id: number; slug: string; title: string; content: string; benefits: string; video_url: string | null; duration_minutes: number; order_index: number }[]>(await supabase.from("lessons").select("id,course_id,slug,title,content,benefits,video_url,duration_minutes,order_index").order("order_index"));
   const output: AdminLessonRow[] = [];
   for (const lesson of lessons) {
     const course = ok<{ title: string } | null>(await supabase.from("courses").select("title").eq("id", lesson.course_id).maybeSingle());
@@ -398,19 +416,19 @@ export async function getAdminLessons() {
 }
 
 export async function getAdminLesson(id: number) {
-  const lesson = ok<AdminLessonRow | null>(await supabase.from("lessons").select("id,course_id,slug,title,title_sw,content,content_sw,benefits,benefits_sw,video_url,duration_minutes,order_index").eq("id", id).maybeSingle());
+  const lesson = ok<AdminLessonRow | null>(await supabase.from("lessons").select("id,course_id,slug,title,content,benefits,video_url,duration_minutes,order_index").eq("id", id).maybeSingle());
   if (!lesson) return null;
   const course = ok<{ title: string } | null>(await supabase.from("courses").select("title").eq("id", lesson.course_id).maybeSingle());
   return course ? { ...lesson, course_title: course.title } : null;
 }
 
-export async function createAdminLesson(input: { courseId: number; slug: string; title: string; titleSw: string; content: string; contentSw: string; benefits: string; benefitsSw: string; videoUrl: string; durationMinutes: number; orderIndex: number }) {
-  const { error } = await supabase.from("lessons").insert({ course_id: input.courseId, slug: input.slug, title: input.title, title_sw: input.titleSw || null, content: input.content, content_sw: input.contentSw || null, benefits: input.benefits, benefits_sw: input.benefitsSw, video_url: input.videoUrl || null, duration_minutes: input.durationMinutes, order_index: input.orderIndex });
+export async function createAdminLesson(input: { courseId: number; slug: string; title: string; content: string; benefits: string; videoUrl: string; durationMinutes: number; orderIndex: number }) {
+  const { error } = await supabase.from("lessons").insert({ course_id: input.courseId, slug: input.slug, title: input.title, content: input.content, benefits: input.benefits, video_url: input.videoUrl || null, duration_minutes: input.durationMinutes, order_index: input.orderIndex });
   if (error) throw new Error(error.message);
 }
 
-export async function updateAdminLesson(id: number, input: { courseId: number; slug: string; title: string; titleSw: string; content: string; contentSw: string; benefits: string; benefitsSw: string; videoUrl: string; durationMinutes: number; orderIndex: number }) {
-  const { error } = await supabase.from("lessons").update({ course_id: input.courseId, slug: input.slug, title: input.title, title_sw: input.titleSw || null, content: input.content, content_sw: input.contentSw || null, benefits: input.benefits, benefits_sw: input.benefitsSw, video_url: input.videoUrl || null, duration_minutes: input.durationMinutes, order_index: input.orderIndex }).eq("id", id);
+export async function updateAdminLesson(id: number, input: { courseId: number; slug: string; title: string; content: string; benefits: string; videoUrl: string; durationMinutes: number; orderIndex: number }) {
+  const { error } = await supabase.from("lessons").update({ course_id: input.courseId, slug: input.slug, title: input.title, content: input.content, benefits: input.benefits, video_url: input.videoUrl || null, duration_minutes: input.durationMinutes, order_index: input.orderIndex }).eq("id", id);
   if (error) throw new Error(error.message);
 }
 
@@ -485,17 +503,11 @@ export async function seedDatabase() {
   const lessonMap = new Map(lessonRows.map((l) => [`${l.course_id}:${l.slug}`, l.id]));
   const ids = lessons.map((l) => lessonMap.get(`${l[0]}:${l[1]}`)!);
   await supabase.from("lesson_prerequisites").upsert([{ lesson_id: ids[1], prerequisite_lesson_id: ids[0] }, { lesson_id: ids[3], prerequisite_lesson_id: ids[2] }, { lesson_id: ids[5], prerequisite_lesson_id: ids[4] }], { onConflict: "lesson_id,prerequisite_lesson_id", ignoreDuplicates: true });
-  const translations = [
-    ["audience-and-positioning", "Hadha na Nafasi", "Elewa hadha lengwa, tatizo la mteja, na thamani ya kipekee.", ["Tambua hadha lengwa", "Eleza tatizo la mteja", "Andika dhamira ya thamani"]],
-    ["channel-strategy", "Mkakati wa Njia", "Chagua njia zinazolingana na tabia ya hadha na lengo la kampeni.", ["Linganisha njia za miliki, za kulipwa, na za faida", "Chagua njia kwa evidence", "Panga kipimo cha kila njia"]],
-    ["content-planning", "Mipango ya Maudhui", "Geuza maarifa ya hadha kuwa mpango wa maudhui unaoweza kupimika.", ["Andika lengo la maudhui", "Panga mada kwa hadha", "Weka ratiba na kipimo"]],
-    ["social-community", "Jamii ya Mitandao", "Jenga mtindo wa kuchapisha na kujibu jamii kwa uthabiti.", ["Tengeneza ratiba ya majibu", "Sikiliza mazungumzo", "Panga escalations"]],
-    ["metrics-and-kpis", "Vipimo na KPIs", "Chagua vipimo vinavyounganisha shughuli za uuzaji na matokeo ya biashara.", ["Unganisha KPI na lengo", "Chagua metric ya matokeo", "Kagua data kwa muktadha"]],
-    ["testing-and-optimization", "Jaribio na Uboreshaji", "Tumia dhana, majaribio, na matokeo kuboresha kampeni.", ["Tengeneza hypothesis", "Badilisha kigezo kimoja", "Tumia matokeo kwa uamuzi"]],
-  ] as const;
-  for (const t of translations) {
-    const id = lessonRows.find((l) => l.slug === t[0])?.id;
-    if (id) await supabase.from("lessons").update({ title_sw: t[1], content_sw: t[2], benefits: JSON.stringify(["Apply the idea to a real campaign", "Explain the concept clearly", "Use a simple next step"]), benefits_sw: JSON.stringify(t[3]), video_url: null }).eq("id", id);
+  for (const lesson of lessonRows) {
+    await supabase.from("lessons").update({
+      benefits: JSON.stringify(["Apply the idea to a real campaign", "Explain the concept clearly", "Use a simple next step"]),
+      video_url: null,
+    }).eq("id", lesson.id);
   }
   const quizSets = [
     [ids[0], "Audience and Positioning Check", ["What is a target audience?", "A specific group most likely to need the offer", "Everyone online", "Only existing customers"], ["What makes positioning clear?", "It explains the distinct value for a chosen audience", "It lists every feature", "It uses the most popular slogan"]],

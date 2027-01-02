@@ -10,7 +10,7 @@ export default async function MyLearningPage() {
     <div className="px-4 py-8 text-[#17221b] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="mb-7">
-          <p className="text-sm font-semibold text-[#196c4b]">My Learning</p>
+          <p className="text-sm font-semibold text-[#111111]">My Learning</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">
             Your Learning Path
           </h1>
@@ -33,7 +33,7 @@ export default async function MyLearningPage() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-3xl">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#eef5f1] px-3 py-1 text-xs font-semibold text-[#196c4b]">
+                    <span className="rounded-full bg-[#eeeeee] px-3 py-1 text-xs font-semibold text-[#111111]">
                       {course.level}
                     </span>
                     <span className="text-xs font-semibold text-[#65736b]">
@@ -48,9 +48,9 @@ export default async function MyLearningPage() {
                 <span
                   className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${
                     course.status === "Completed"
-                      ? "bg-[#dff5e8] text-[#147245]"
+                      ? "bg-[#eeeeee] text-[#111111]"
                       : course.status === "Enrolled"
-                        ? "bg-[#e6efff] text-[#315fbd]"
+                        ? "bg-[#eeeeee] text-[#111111]"
                         : "bg-[#ececec] text-[#65736b]"
                   }`}
                 >
@@ -65,7 +65,7 @@ export default async function MyLearningPage() {
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-[#e7ece9]">
                   <div
-                    className="h-full rounded-full bg-[#196c4b]"
+                    className="h-full rounded-full bg-[#111111]"
                     style={{ width: `${course.progress}%` }}
                   />
                 </div>
@@ -74,7 +74,11 @@ export default async function MyLearningPage() {
               {course.unlocked ? (
                 <Link
                   href={`/my-learning/lessons/${course.slug}`}
-                  className="mt-5 flex w-full items-center justify-center rounded-lg bg-[#196c4b] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#14593f]"
+                  className={`mt-5 flex w-full items-center justify-center rounded-lg bg-[#111111] px-4 py-3 text-sm font-semibold text-white transition ${
+                    course.status === "Completed"
+                      ? "hover:bg-[#dff5e8] hover:text-[#111111]"
+                      : "hover:bg-[#000000]"
+                  }`}
                 >
                   {course.status === "Completed"
                     ? "Review course"

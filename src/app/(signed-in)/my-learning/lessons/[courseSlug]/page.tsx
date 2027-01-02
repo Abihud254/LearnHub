@@ -24,7 +24,7 @@ export default async function CourseLessonsPage({
           </p>
           <Link
             href="/my-learning"
-            className="mt-6 inline-flex rounded-lg border border-[#196c4b] px-4 py-3 font-semibold text-[#196c4b]"
+            className="mt-6 inline-flex rounded-lg border border-[#111111] px-4 py-3 font-semibold text-[#111111]"
           >
             Back to learning path
           </Link>
@@ -38,12 +38,12 @@ export default async function CourseLessonsPage({
       <div className="mx-auto max-w-5xl">
         <Link
           href="/my-learning"
-          className="text-sm font-semibold text-[#196c4b]"
+          className="text-sm font-semibold text-[#111111]"
         >
           ← Back to learning path
         </Link>
         <div className="mt-4 rounded-2xl border border-[#dce6df] bg-white p-5 shadow-sm sm:p-6">
-          <p className="text-sm font-semibold text-[#196c4b]">
+          <p className="text-sm font-semibold text-[#111111]">
             {view.course.level} course
           </p>
           <h1 className="mt-2 text-3xl font-bold">{view.course.title}</h1>
@@ -57,7 +57,7 @@ export default async function CourseLessonsPage({
             </div>
             <div className="h-3 overflow-hidden rounded-full bg-[#e7ece9]">
               <div
-                className="h-full rounded-full bg-[#196c4b]"
+                className="h-full rounded-full bg-[#111111]"
                 style={{ width: `${view.progress}%` }}
               />
             </div>
@@ -86,7 +86,7 @@ export default async function CourseLessonsPage({
               {view.completedLessons.map((lesson) => (
                 <span
                   key={lesson.id}
-                  className="rounded-full bg-[#dff5e8] px-3 py-2 text-xs font-semibold text-[#147245]"
+                  className="rounded-full bg-[#eeeeee] px-3 py-2 text-xs font-semibold text-[#111111]"
                 >
                   ✓ {lesson.title}
                 </span>
@@ -105,9 +105,9 @@ export default async function CourseLessonsPage({
                 key={lesson.id}
                 className={`rounded-2xl border p-5 sm:p-6 ${
                   completed
-                    ? "border-[#b9dfc9] bg-[#f7fff9]"
+                    ? "border-[#d6d6d6] bg-[#fafafa]"
                     : current
-                      ? "border-[#8ebcab] bg-white"
+                      ? "border-[#d6d6d6] bg-white"
                       : "border-[#dce6df] bg-[#fafafa]"
                 }`}
               >
@@ -126,9 +126,9 @@ export default async function CourseLessonsPage({
                   <span
                     className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${
                       completed
-                        ? "bg-[#dff5e8] text-[#147245]"
+                        ? "bg-[#eeeeee] text-[#111111]"
                         : current
-                          ? "bg-[#e6efff] text-[#315fbd]"
+                          ? "bg-[#eeeeee] text-[#111111]"
                           : "bg-[#ececec] text-[#65736b]"
                     }`}
                   >
@@ -138,7 +138,11 @@ export default async function CourseLessonsPage({
                 {completed || current ? (
                   <Link
                     href={`/my-learning/lesson/${courseSlug}/${lesson.slug}`}
-                    className="mt-5 flex w-full items-center justify-center rounded-lg border border-[#196c4b] px-4 py-3 text-sm font-semibold text-[#196c4b] hover:bg-[#eef5f1]"
+                    className={`mt-5 flex w-full items-center justify-center rounded-lg border border-[#111111] px-4 py-3 text-sm font-semibold text-[#111111] ${
+                      completed
+                        ? "hover:bg-[#dff5e8] hover:text-[#111111]"
+                        : "hover:bg-[#eeeeee]"
+                    }`}
                   >
                     {completed ? "Review lesson" : "Start lesson"}
                   </Link>

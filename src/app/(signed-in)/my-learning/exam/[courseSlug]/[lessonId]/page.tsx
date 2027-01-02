@@ -43,7 +43,7 @@ export default async function QuizIntroPage({
   return (
     <div className="px-4 py-8 text-[#17221b] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-semibold text-[#196c4b]">Lesson quiz</p>
+        <p className="text-sm font-semibold text-[#111111]">Lesson quiz</p>
         <h1 className="mt-2 text-3xl font-bold">{quiz.title}</h1>
         <p className="mt-2 text-[#65736b]">
           You need {quiz.pass_percentage}% to pass.
@@ -82,7 +82,7 @@ export default async function QuizIntroPage({
           />
           <Link
             href={`/my-learning/lesson/${courseSlug}/${lessonId}`}
-            className="rounded-lg border border-[#196c4b] px-5 py-3 text-center font-semibold text-[#196c4b]"
+            className="rounded-lg border border-[#111111] px-5 py-3 text-center font-semibold text-[#111111]"
           >
             Back
           </Link>

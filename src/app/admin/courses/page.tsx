@@ -19,9 +19,9 @@ export default async function AdminCoursesPage() {
           {courses.map((course) => (
             <div key={course.id} className="grid gap-3">
               <CourseForm course={course} action={updateCourseAction.bind(null, course.id)} />
-              <div className="flex flex-wrap gap-2 rounded-xl bg-[#eef5f1] p-3">
-                <a href={`/admin/lessons?courseId=${course.id}`} className="rounded-lg bg-[#196c4b] px-4 py-2 text-sm font-semibold text-white">Add lessons to this course</a>
-                <a href={`/admin/quizzes?courseId=${course.id}`} className="rounded-lg border border-[#196c4b] px-4 py-2 text-sm font-semibold text-[#196c4b]">Add quizzes to this course</a>
+              <div className="flex flex-wrap gap-2 rounded-xl bg-[#eeeeee] p-3">
+                <a href={`/admin/lessons?courseId=${course.id}`} className="rounded-lg bg-[#111111] px-4 py-2 text-sm font-semibold text-white">Add lessons to this course</a>
+                <a href={`/admin/quizzes?courseId=${course.id}`} className="rounded-lg border border-[#111111] px-4 py-2 text-sm font-semibold text-[#111111]">Add quizzes to this course</a>
               </div>
             </div>
           ))}
