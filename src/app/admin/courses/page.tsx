@@ -8,7 +8,7 @@ import CourseForm from "./course-form";
 export default async function AdminCoursesPage() {
   const courses = await getAdminCourses();
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+    <div className="grid gap-8">
       <section>
         <h1 className="text-2xl font-bold">Create course</h1>
         <div className="mt-4"><CourseForm action={createCourseAction} /></div>

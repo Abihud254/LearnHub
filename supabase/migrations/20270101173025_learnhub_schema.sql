@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
 
 CREATE TABLE IF NOT EXISTS course_progress (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  course_id INTEGER NOT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
   status TEXT NOT NULL DEFAULT 'locked' CHECK (status IN ('locked', 'available', 'in_progress', 'completed')),
   completed_at TIMESTAMPTZ,
   PRIMARY KEY (user_id, course_id)

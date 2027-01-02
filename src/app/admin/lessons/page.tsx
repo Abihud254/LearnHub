@@ -11,7 +11,7 @@ export default async function AdminLessonsPage({ searchParams }: { searchParams:
   const { courseId } = await searchParams;
   const defaultCourseId = courseId ? Number(courseId) : undefined;
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+    <div className="grid gap-8">
       <section>
         <h1 className="text-2xl font-bold">Create lesson</h1>
         <div className="mt-4"><LessonForm courses={courses} defaultCourseId={defaultCourseId} action={createLessonAction} /></div>
